@@ -1,5 +1,26 @@
 [
   {
+    "name": "action-inbox",
+    "spec_file": "examples/action-inbox/action-inbox.lattice",
+    "counts": {
+      "entities": 1,
+      "apis": 2,
+      "events": 1,
+      "workflows": 1,
+      "queues": 0,
+      "connectors": 0,
+      "agents": 1
+    },
+    "resource_types": [
+      "entities",
+      "apis",
+      "events",
+      "workflows",
+      "agents"
+    ],
+    "description": "Visual business experience: an owner reviews AI-drafted HVAC replies."
+  },
+  {
     "name": "blog",
     "spec_file": "examples/blog/blog.lattice",
     "counts": {
