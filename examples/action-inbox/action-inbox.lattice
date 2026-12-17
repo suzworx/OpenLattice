@@ -1,0 +1,50 @@
+# Visual business experience: an owner reviews AI-drafted HVAC replies.
+
+resource "lattice_entity" "inquiry" {
+  name = "Inquiry"
+  fields = {
+    id          = "uuid"
+    customer_id = "uuid"
+    subject     = "string"
+    message     = "string"
+    draft       = "string"
+    status      = "string"
+  }
+}
+
+resource "lattice_api" "list_inquiries" {
+  name   = "ListInquiries"
+  method = "GET"
+  path   = "/inquiries"
+  output = lattice_entity.inquiry.name
+}
+
+resource "lattice_api" "approve_reply" {
+  name   = "ApproveReply"
+  method = "POST"
+  path   = "/inquiries/{id}/approve"
+  input  = lattice_entity.inquiry.name
+  output = lattice_entity.inquiry.name
+  publishes = ["ReplyApproved"]
+}
+
+resource "lattice_event" "reply_approved" {
+  name = "ReplyApproved"
+  payload = {
+    inquiry_id = "uuid"
+    customer_id = "uuid"
+  }
+}
+
+resource "lattice_agent" "reply_drafter" {
+  name          = "ReplyDrafter"
+  model         = "provider-managed"
+  system_prompt = "Draft a concise, helpful HVAC reply. Never send it without owner approval."
+  output_type   = lattice_entity.inquiry.name
+  tools         = [lattice_api.list_inquiries.name]
+}
+
+resource "lattice_workflow" "process_inquiry" {
+  name  = "ProcessInquiry"
+  steps = ["ingest_inquiry", "draft_reply", "request_owner_approval", "send_reply"]
+}
